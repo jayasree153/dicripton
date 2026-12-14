@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Expense Tracker</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5fb;
+    color: #222;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #4935a5;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #777;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000b;
+}
+
+.card p {
+    color: #777;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 25px;
+}
+
+.income { color: #159957; }
+.expense { color: #e34b4b; }
+.balance { color: #4935a5; }
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+}
+
+h3 {
+    margin-bottom: 18px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+input, select, button {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    background: #5945b8;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #403092;
+}
+
+.transaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+    gap: 10px;
+}
+
+.transaction small {
+    display: block;
+    color: #888;
+    margin-top: 5px;
+}
+
+.delete {
+    background: #e34b4b;
+    padding: 7px 10px;
+    font-size: 12px;
+}
+
+.empty {
+    color: #888;
+    text-align: center;
+    padding: 25px 0;
+}
+
+footer {
+    text-align: center;
+    color: #888;
+    margin-top: 30px;
+}
+
+@media(max-width: 650px) {
+    .summary, .main {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>Personal Expense Tracker</h1>
+    <p>Manage your income and expenses easily.</p>
+</header>
+
+<section class="summary">
+    <div class="card">
+        <p>Total Balance</p>
+        <h2 class="balance" id="balance">₹0</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Income</p>
+        <h2 class="income" id="income">₹0</h2>
+    </div>
+
+    <div class="card">
+        <p>Total Expenses</p>
+        <h2 class="expense" id="expense">₹0</h2>
+    </div>
+</section>
+
+<section class="main">
+
+<div class="card">
+    <h3>Add Transaction</h3>
+
+    <form id="transactionForm">
+        <input id="description" type="text"
+        placeholder="Enter description" required>
+
+        <input id="amount" type="number"
+        placeholder="Enter amount" min="0.01"
+        step="0.01" required>
+
+        <select id="type">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+
+        <button type="submit">Add Transaction</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Transaction History</h3>
+    <div id="history"></div>
+</div>
+
+</section>
+
+<footer>
+    <p>Personal Expense Tracker | Built with HTML, CSS & JavaScript</p>
+</footer>
+
+</div>
+
+<script>
+let transactions = JSON.parse(
+    localStorage.getItem("transactions") || "[]"
+);
+
+const form = document.getElementById("transactionForm");
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const description =
+        document.getElementById("description").value.trim();
+
+    const amount =
+        Number(document.getElementById("amount").value);
+
+    const type =
+        document.getElementById("type").value;
+
+    if (!description || !Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter valid details.");
+        return;
+    }
+
+    transactions.push({
+        id: Date.now(),
+        description: description,
+        amount: amount,
+        type: type
+    });
+
+    saveData();
+    form.reset();
+    displayTransactions();
+});
+
+function saveData() {
+    localStorage.setItem(
+        "transactions",
+        JSON.stringify(transactions)
+    );
+}
+
+function displayTransactions() {
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+
+    transactions.forEach(function(item) {
+        if (item.type === "income") {
+            totalIncome += item.amount;
+        } else {
+            totalExpense += item.amount;
+        }
+
+        const div = document.createElement("div");
+        div.className = "transaction";
+
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = item.description;
+
+        const category = document.createElement("small");
+        category.textContent = item.type;
+
+        details.append(name, category);
+
+        const value = document.createElement("strong");
+        value.textContent =
+            (item.type === "income" ? "+" : "-") +
+            "₹" + item.amount.toFixed(2);
+
+        value.className =
+            item.type === "income" ? "income" : "expense";
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+        del.className = "delete";
+        del.addEventListener("click", function() {
+            deleteTransaction(item.id);
+        });
+
+        div.append(details, value, del);
+        history.appendChild(div);
+    });
+
+    document.getElementById("income").textContent =
+        "₹" + totalIncome.toFixed(2);
+
+    document.getElementById("expense").textContent =
+        "₹" + totalExpense.toFixed(2);
+
+    document.getElementById("balance").textContent =
+        "₹" + (totalIncome - totalExpense).toFixed(2);
+
+    if (transactions.length === 0) {
+        history.innerHTML =
+            '<p class="empty">No transactions yet.</p>';
+    }
+}
+
+function deleteTransaction(id) {
+    transactions = transactions.filter(function(item) {
+        return item.id !== id;
+    });
+
+    saveData();
+    displayTransactions();
+}
+
+displayTransactions();
+</script>
+
+</body>
+</html>
