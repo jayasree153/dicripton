@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerTrack | Job Application Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>✦ CareerTrack</h2>
+    <p class="menu-title">WORKSPACE</p>
+    <a href="#dashboard">▦ Overview</a>
+    <a href="#applications">▤ Applications</a>
+
+    <div class="sidebar-bottom">
+        <h4>Keep moving forward!</h4>
+        <p>Every application brings you closer to an opportunity.</p>
+    </div>
+</div>
+
+<main>
+    <header>
+        <span>Workspace / Overview</span>
+        <span id="today"></span>
+    </header>
+
+    <section id="dashboard">
+        <div class="welcome">
+            <div>
+                <p class="eyebrow">YOUR CAREER, ORGANIZED</p>
+                <h1>Good things take <span>applications.</span></h1>
+                <p>Track your opportunities and manage your career journey.</p>
+            </div>
+            <button onclick="openForm()">+ Add Application</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <p>Total Applications</p>
+                <h2 id="total">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Interviews</p>
+                <h2 id="interviews">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Offers</p>
+                <h2 id="offers">0</h2>
+            </div>
+            <div class="stat-card">
+                <p>Rejected</p>
+                <h2 id="rejected">0</h2>
+            </div>
+        </div>
+    </section>
+
+    <section class="applications-section" id="applications">
+        <div class="section-heading">
+            <div>
+                <h2>My Applications</h2>
+                <p>Manage and track your job opportunities.</p>
+            </div>
+            <button class="export-btn" onclick="exportCSV()">↓ Export CSV</button>
+        </div>
+
+        <div class="filters">
+            <input type="search" id="search"
+                   placeholder="Search company or role..."
+                   oninput="displayApplications()">
+
+            <select id="statusFilter" onchange="displayApplications()">
+                <option value="All">All Statuses</option>
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+            </select>
+
+            <select id="typeFilter" onchange="displayApplications()">
+                <option value="All">All Types</option>
+                <option>Internship</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Remote</option>
+            </select>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>COMPANY / ROLE</th>
+                        <th>TYPE</th>
+                        <th>DATE APPLIED</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="applicationList"></tbody>
+            </table>
+        </div>
+
+        <p id="emptyMessage" class="empty-message">
+            No applications yet. Add your first opportunity!
+        </p>
+        <p id="resultCount" class="result-count">Showing 0 applications</p>
+    </section>
+
+    <footer>CareerTrack © <span id="year"></span> | Built with HTML, CSS & JavaScript</footer>
+</main>
+
+<!-- Add / Edit Application Modal -->
+<div class="modal" id="applicationModal">
+    <div class="modal-content">
+        <div class="modal-heading">
+            <h2 id="modalTitle">Add Application</h2>
+            <button class="close-btn" onclick="closeForm()">×</button>
+        </div>
+
+        <form id="applicationForm">
+            <input type="hidden" id="editId">
+
+            <label>Company Name *</label>
+            <input type="text" id="company" required maxlength="70"
+                   placeholder="e.g. Google">
+
+            <label>Job Role *</label>
+            <input type="text" id="role" required maxlength="70"
+                   placeholder="e.g. Software Developer">
+
+            <label>Job Type</label>
+            <select id="jobType">
+                <option>Internship</option>
+                <option>Full-time</option>
+                <option>Part-time</option>
+                <option>Remote</option>
+            </select>
+
+            <label>Application Status</label>
+            <select id="status">
+                <option>Applied</option>
+                <option>Interview</option>
+                <option>Offer</option>
+                <option>Rejected</option>
+            </select>
+
+            <label>Location</label>
+            <input type="text" id="location" placeholder="e.g. Hyderabad">
+
+            <label>Salary / Stipend</label>
+            <input type="text" id="salary" placeholder="e.g. ₹20,000/month">
+
+            <label>Application Date *</label>
+            <input type="date" id="dateApplied" required>
+
+            <label>Follow-up Date</label>
+            <input type="date" id="followUp">
+
+            <label>Notes</label>
+            <textarea id="notes" rows="3"
+                      placeholder="Add interview details or notes"></textarea>
+
+            <div class="form-buttons">
+                <button type="button" class="cancel-btn"
+                        onclick="closeForm()">Cancel</button>
+                <button type="submit" id="saveButton">Save Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
