@@ -2,318 +2,147 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Personal Expense Tracker</title>
-
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
-
-body {
-    background: #f4f5fb;
-    color: #222;
-    padding: 30px 15px;
-}
-
-.container {
-    max-width: 950px;
-    margin: auto;
-}
-
-header {
-    margin-bottom: 25px;
-}
-
-header h1 {
-    color: #4935a5;
-    margin-bottom: 8px;
-}
-
-header p {
-    color: #777;
-}
-
-.summary {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    padding: 22px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0000000b;
-}
-
-.card p {
-    color: #777;
-    margin-bottom: 12px;
-}
-
-.card h2 {
-    font-size: 25px;
-}
-
-.income { color: #159957; }
-.expense { color: #e34b4b; }
-.balance { color: #4935a5; }
-
-.main {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 20px;
-}
-
-h3 {
-    margin-bottom: 18px;
-}
-
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-input, select, button {
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 7px;
-    font-size: 15px;
-}
-
-button {
-    background: #5945b8;
-    color: white;
-    border: none;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #403092;
-}
-
-.transaction {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 0;
-    border-bottom: 1px solid #eee;
-    gap: 10px;
-}
-
-.transaction small {
-    display: block;
-    color: #888;
-    margin-top: 5px;
-}
-
-.delete {
-    background: #e34b4b;
-    padding: 7px 10px;
-    font-size: 12px;
-}
-
-.empty {
-    color: #888;
-    text-align: center;
-    padding: 25px 0;
-}
-
-footer {
-    text-align: center;
-    color: #888;
-    margin-top: 30px;
-}
-
-@media(max-width: 650px) {
-    .summary, .main {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise | Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
-<div class="container">
 
-<header>
-    <h1>Personal Expense Tracker</h1>
-    <p>Manage your income and expenses easily.</p>
-</header>
+    <aside class="sidebar">
+        <h2>💰 SpendWise</h2>
+        <p class="menu-title">MENU</p>
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#transactions">Transactions</a>
+        <a href="#add-transaction">Add Transaction</a>
+        <div class="sidebar-bottom">Manage your money wisely.</div>
+    </aside>
 
-<section class="summary">
-    <div class="card">
-        <p>Total Balance</p>
-        <h2 class="balance" id="balance">₹0</h2>
-    </div>
+    <main class="main-content">
 
-    <div class="card">
-        <p>Total Income</p>
-        <h2 class="income" id="income">₹0</h2>
-    </div>
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome! Here's your financial overview.</p>
+            </div>
+            <div class="date" id="today"></div>
+        </header>
 
-    <div class="card">
-        <p>Total Expenses</p>
-        <h2 class="expense" id="expense">₹0</h2>
-    </div>
-</section>
+        <section class="summary" id="dashboard">
+            <div class="summary-card income-card">
+                <p>Total Income</p>
+                <h2 id="totalIncome">₹0</h2>
+            </div>
 
-<section class="main">
+            <div class="summary-card expense-card">
+                <p>Total Expenses</p>
+                <h2 id="totalExpense">₹0</h2>
+            </div>
 
-<div class="card">
-    <h3>Add Transaction</h3>
+            <div class="summary-card balance-card">
+                <p>Available Balance</p>
+                <h2 id="balance">₹0</h2>
+            </div>
+        </section>
 
-    <form id="transactionForm">
-        <input id="description" type="text"
-        placeholder="Enter description" required>
+        <section class="content-grid">
+            <div class="panel">
+                <h2>Expense Overview</h2>
+                <canvas id="expenseChart"></canvas>
+            </div>
 
-        <input id="amount" type="number"
-        placeholder="Enter amount" min="0.01"
-        step="0.01" required>
+            <div class="panel">
+                <h2>Quick Summary</h2>
+                <div class="quick-item">
+                    <span>Total Transactions</span>
+                    <strong id="totalTransactions">0</strong>
+                </div>
+                <div class="quick-item">
+                    <span>Income Entries</span>
+                    <strong id="incomeCount">0</strong>
+                </div>
+                <div class="quick-item">
+                    <span>Expense Entries</span>
+                    <strong id="expenseCount">0</strong>
+                </div>
+            </div>
+        </section>
 
-        <select id="type">
-            <option value="income">Income</option>
-            <option value="expense">Expense</option>
-        </select>
+        <section class="panel form-panel" id="add-transaction">
+            <h2>Add Transaction</h2>
 
-        <button type="submit">Add Transaction</button>
-    </form>
-</div>
+            <form id="transactionForm">
+                <input type="text" id="title"
+                    placeholder="Transaction title" required>
 
-<div class="card">
-    <h3>Transaction History</h3>
-    <div id="history"></div>
-</div>
+                <input type="number" id="amount"
+                    placeholder="Amount (₹)" min="0.01"
+                    step="0.01" required>
 
-</section>
+                <select id="type" required>
+                    <option value="expense">Expense</option>
+                    <option value="income">Income</option>
+                </select>
 
-<footer>
-    <p>Personal Expense Tracker | Built with HTML, CSS & JavaScript</p>
-</footer>
+                <select id="category" required>
+                    <option value="Food">Food</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Education">Education</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Other">Other</option>
+                </select>
 
-</div>
+                <input type="date" id="date" required>
 
-<script>
-let transactions = JSON.parse(
-    localStorage.getItem("transactions") || "[]"
-);
+                <button type="submit">+ Add Transaction</button>
+            </form>
+        </section>
 
-const form = document.getElementById("transactionForm");
+        <section class="panel" id="transactions">
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Transactions</h2>
+                    <p>View and manage your transactions.</p>
+                </div>
+            </div>
 
-form.addEventListener("submit", function(event) {
-    event.preventDefault();
+            <div class="filters">
+                <input type="search" id="search"
+                    placeholder="Search transactions...">
 
-    const description =
-        document.getElementById("description").value.trim();
+                <select id="filterType">
+                    <option value="all">All Types</option>
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+            </div>
 
-    const amount =
-        Number(document.getElementById("amount").value);
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionList"></tbody>
+                </table>
+            </div>
 
-    const type =
-        document.getElementById("type").value;
+            <p id="emptyMessage">No transactions yet. Add your first transaction!</p>
+        </section>
 
-    if (!description || !Number.isFinite(amount) || amount <= 0) {
-        alert("Please enter valid details.");
-        return;
-    }
+        <footer>© 2026 SpendWise | Manage Money Smartly</footer>
 
-    transactions.push({
-        id: Date.now(),
-        description: description,
-        amount: amount,
-        type: type
-    });
+    </main>
 
-    saveData();
-    form.reset();
-    displayTransactions();
-});
-
-function saveData() {
-    localStorage.setItem(
-        "transactions",
-        JSON.stringify(transactions)
-    );
-}
-
-function displayTransactions() {
-    let totalIncome = 0;
-    let totalExpense = 0;
-
-    const history = document.getElementById("history");
-    history.innerHTML = "";
-
-    transactions.forEach(function(item) {
-        if (item.type === "income") {
-            totalIncome += item.amount;
-        } else {
-            totalExpense += item.amount;
-        }
-
-        const div = document.createElement("div");
-        div.className = "transaction";
-
-        const details = document.createElement("div");
-        const name = document.createElement("strong");
-        name.textContent = item.description;
-
-        const category = document.createElement("small");
-        category.textContent = item.type;
-
-        details.append(name, category);
-
-        const value = document.createElement("strong");
-        value.textContent =
-            (item.type === "income" ? "+" : "-") +
-            "₹" + item.amount.toFixed(2);
-
-        value.className =
-            item.type === "income" ? "income" : "expense";
-
-        const del = document.createElement("button");
-        del.textContent = "Delete";
-        del.className = "delete";
-        del.addEventListener("click", function() {
-            deleteTransaction(item.id);
-        });
-
-        div.append(details, value, del);
-        history.appendChild(div);
-    });
-
-    document.getElementById("income").textContent =
-        "₹" + totalIncome.toFixed(2);
-
-    document.getElementById("expense").textContent =
-        "₹" + totalExpense.toFixed(2);
-
-    document.getElementById("balance").textContent =
-        "₹" + (totalIncome - totalExpense).toFixed(2);
-
-    if (transactions.length === 0) {
-        history.innerHTML =
-            '<p class="empty">No transactions yet.</p>';
-    }
-}
-
-function deleteTransaction(id) {
-    transactions = transactions.filter(function(item) {
-        return item.id !== id;
-    });
-
-    saveData();
-    displayTransactions();
-}
-
-displayTransactions();
-</script>
-
+    <script src="script.js"></script>
 </body>
 </html>
